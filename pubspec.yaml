@@ -1,0 +1,38 @@
+name: delivery_track
+description: DeliveryTrack - personal, offline-first delivery recorder.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Local storage
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.3
+
+  # Formatting
+  intl: ^0.20.2
+
+  # Reports and sharing
+  excel: ^4.0.6
+  pdf: ^3.11.1
+  share_plus: ^11.0.0
+
+  # Backup
+  workmanager: ^0.8.0
+  file_picker: ^10.1.2
+  dynamic_color: ^2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
