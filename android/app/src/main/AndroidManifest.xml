@@ -1,4 +1,4 @@
-﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:label="DeliveryTrack"
         android:name="${applicationName}"
@@ -30,6 +30,13 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Use the Skia/OpenGL ES renderer instead of Impeller. Impeller picks
+             Vulkan on MediaTek phones running Android 12L+, and some of their
+             Vulkan drivers crash at startup (e.g. Infinix Note 30 5G). The
+             release engine only honors this flag, not ImpellerBackend. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

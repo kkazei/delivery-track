@@ -54,6 +54,11 @@ android {
             // Falls back to debug signing only if android/key.properties is missing.
             signingConfig = signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug")
+            // No R8 code shrinking/obfuscation: several plugins (JNI, Room in
+            // WorkManager) look classes up by name at runtime, and a renamed
+            // class crashes the app on launch. The size saving is small.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

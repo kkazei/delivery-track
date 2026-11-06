@@ -21,24 +21,81 @@ import 'widgets/fade_through_stack.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final prefs = await SharedPreferences.getInstance();
+  // Any error during startup shows a readable error screen instead of
+  // leaving the app stuck on the launch screen.
+  final AppScope scope;
+  try {
+    scope = await _startServices();
+  } catch (error, stack) {
+    runApp(StartupErrorApp(error: error, stack: stack));
+    return;
+  }
+  runApp(scope);
+
+  // Background work starts only after the first frame is on screen, so it can
+  // never delay or break launching the app.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    // Catch up on today's dated backup in case the background job was delayed.
+    unawaited(scope.backup.ensureDailyBackup());
+    unawaited(_scheduleDailyBackup());
+  });
+}
+
+Future<AppScope> _startServices() async {
+  final prefs = await SharedPreferences.getInstance()
+      .timeout(const Duration(seconds: 15));
   final repository = DeliveryRepository(DatabaseHelper.instance);
   final backup = BackupService(repository, prefs);
   final theme = ThemeService(prefs);
-  await theme.loadWallpaperColor();
+  // Wallpaper colors are optional; never let them block startup.
+  await theme
+      .loadWallpaperColor()
+      .timeout(const Duration(seconds: 3), onTimeout: () {});
   repository.afterChange = backup.onDataChanged;
 
-  runApp(AppScope(
+  return AppScope(
     repository: repository,
     backup: backup,
     theme: theme,
     export: ExportService(),
     child: const DeliveryTrackApp(),
-  ));
+  );
+}
 
-  // Catch up on today's dated backup in case the background job was delayed.
-  unawaited(backup.ensureDailyBackup());
-  unawaited(_scheduleDailyBackup());
+/// Shown only if the app fails to start, so the problem can be reported.
+class StartupErrorApp extends StatelessWidget {
+  const StartupErrorApp({super.key, required this.error, required this.stack});
+
+  final Object error;
+  final StackTrace stack;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'DeliveryTrack',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeService.build(Brightness.light),
+      darkTheme: ThemeService.build(Brightness.dark),
+      home: Scaffold(
+        appBar: AppBar(title: const Text('DeliveryTrack could not start')),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text(
+                'Your saved deliveries are safe. Please take a screenshot of '
+                'this screen and send it to the developer.',
+              ),
+              const SizedBox(height: 16),
+              SelectableText('$error\n\n$stack',
+                  style:
+                      const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 Future<void> _scheduleDailyBackup() async {
