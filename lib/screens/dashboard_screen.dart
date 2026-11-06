@@ -116,8 +116,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               'delivery-${d.id}',
               DeliveryCard(
                 delivery: d,
-                onTap: () => openDeliveryEditor(context, existing: d),
-                onLongPress: () => confirmAndDeleteDelivery(context, d),
+                onEdit: () => openDeliveryEditor(context, existing: d),
+                onDelete: () => confirmAndDeleteDelivery(context, d),
               ),
             ),
       ];

@@ -52,6 +52,18 @@ class DeliveryRepository {
     await _changed();
   }
 
+  /// Puts a deleted delivery back exactly as it was (same id and original
+  /// delivery date). Used by "Undo" after a delete.
+  Future<void> restore(Delivery delivery) async {
+    if (delivery.id == null) {
+      throw ArgumentError('Cannot restore an unsaved delivery.');
+    }
+    final db = await _db;
+    await db.insert(_table, delivery.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.abort);
+    await _changed();
+  }
+
   /// Replaces every record (used by backup restore), keeping original ids.
   Future<void> replaceAll(List<Delivery> deliveries) async {
     final db = await _db;

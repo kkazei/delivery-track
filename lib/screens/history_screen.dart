@@ -201,8 +201,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           DeliveryCard(
             delivery: d,
             showDate: false,
-            onTap: () => openDeliveryEditor(context, existing: d),
-            onLongPress: () => confirmAndDeleteDelivery(context, d),
+            onEdit: () => openDeliveryEditor(context, existing: d),
+            onDelete: () => confirmAndDeleteDelivery(context, d),
           ),
         ));
       }

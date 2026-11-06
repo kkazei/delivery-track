@@ -1,5 +1,6 @@
 import 'package:delivery_track/models/delivery.dart';
 import 'package:delivery_track/widgets/animated_item_list.dart';
+import 'package:delivery_track/widgets/delivery_card.dart';
 import 'package:delivery_track/widgets/fade_through_stack.dart';
 import 'package:delivery_track/widgets/summary_card.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,45 @@ void main() {
         card(const DeliveryTotals(count: 4, amount: 125000, fee: 15000)));
     await tester.pumpAndSettle();
     expect(find.text('₱1,400.00'), findsOneWidget);
+  });
+
+  testWidgets('DeliveryCard menu offers Edit and Delete', (tester) async {
+    var edits = 0;
+    var deletes = 0;
+    final delivery = Delivery.create(
+      location: 'Subic',
+      deliveryAmount: 35000,
+      deliveryFee: 4000,
+      now: DateTime(2026, 11, 6, 10),
+    ).copyWith(id: 1);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: DeliveryCard(
+          delivery: delivery,
+          onEdit: () => edits++,
+          onDelete: () => deletes++,
+        ),
+      ),
+    ));
+    expect(find.text('₱390.00'), findsOneWidget);
+    expect(find.text('₱350.00 + ₱40.00 fee'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(edits, 1);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(deletes, 1);
+
+    // Tapping the card itself also opens Edit.
+    await tester.tap(find.text('Subic'));
+    expect(edits, 2);
   });
 
   testWidgets('AnimatedItemList adds and collapses rows', (tester) async {

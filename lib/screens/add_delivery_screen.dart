@@ -249,6 +249,19 @@ class _AddDeliveryScreenState extends State<AddDeliveryScreen> {
                 style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52)),
               ),
+              if (_isEditing) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : _delete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Delete delivery'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    foregroundColor: theme.colorScheme.error,
+                    side: BorderSide(color: theme.colorScheme.error),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
