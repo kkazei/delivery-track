@@ -77,8 +77,9 @@ class _AddDeliveryScreenState extends State<AddDeliveryScreen> {
   Future<void> _save() async {
     if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
     final location = _locationController?.text.trim() ?? '';
-    final amount = CurrencyFormatter.parse(_amountController.text)!;
-    final fee = CurrencyFormatter.parse(_feeController.text)!;
+    // Amount and fee are optional; blank means ₱0.
+    final amount = CurrencyFormatter.parse(_amountController.text) ?? 0;
+    final fee = CurrencyFormatter.parse(_feeController.text) ?? 0;
     final notes = Delivery.cleanNotes(_notesController.text);
 
     setState(() => _saving = true);
@@ -182,14 +183,14 @@ class _AddDeliveryScreenState extends State<AddDeliveryScreen> {
               const SizedBox(height: 16),
               _MoneyField(
                 controller: _amountController,
-                label: 'Delivery amount',
+                label: 'Delivery amount (optional)',
                 icon: Icons.payments_outlined,
               ),
               const SizedBox(height: 16),
               _MoneyField(
                 controller: _feeController,
-                label: 'Delivery fee',
-                hint: 'Enter 0 if there is no fee',
+                label: 'Delivery fee (optional)',
+                hint: 'Leave blank if none',
                 icon: Icons.receipt_long_outlined,
               ),
               const SizedBox(height: 16),
@@ -299,7 +300,7 @@ class _MoneyField extends StatelessWidget {
       ),
       validator: (value) {
         final text = value?.trim() ?? '';
-        if (text.isEmpty) return 'Required';
+        if (text.isEmpty) return null; // Optional: blank counts as ₱0.
         if (CurrencyFormatter.parse(text) == null) {
           return 'Enter a valid amount, e.g. 500 or 49.50';
         }

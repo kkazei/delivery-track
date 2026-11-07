@@ -7,7 +7,7 @@ import '../utils/date_formatter.dart';
 import '../widgets/animated_item_list.dart';
 import '../widgets/delivery_card.dart';
 import '../widgets/motion.dart';
-import '../widgets/summary_card.dart';
+import '../widgets/animated_currency.dart';
 import 'add_delivery_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -20,15 +20,11 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardData {
   const _DashboardData({
     required this.today,
-    required this.month,
-    required this.allTime,
     required this.recent,
     required this.loadedAt,
   });
 
   final DeliveryTotals today;
-  final DeliveryTotals month;
-  final DeliveryTotals allTime;
   final List<Delivery> recent;
   final DateTime loadedAt;
 }
@@ -64,8 +60,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final now = DateTime.now();
     return _DashboardData(
       today: await _repository.totalsForDay(now),
-      month: await _repository.totalsForMonth(now.year, now.month),
-      allTime: await _repository.totalsAll(),
       recent: await _repository.recent(limit: 10),
       loadedAt: now,
     );
@@ -74,23 +68,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<AnimatedItem> _items(BuildContext context, _DashboardData data) => [
         AnimatedItem(
           'today',
-          SummaryCard(
-            title: 'Today',
-            subtitle: DateFormatter.longDay(data.loadedAt),
-            totals: data.today,
-            emphasized: true,
-          ),
+          _TodayCard(day: data.loadedAt, totals: data.today),
         ),
-        AnimatedItem(
-          'month',
-          SummaryCard(
-            title: 'This month',
-            subtitle: DateFormatter.month(data.loadedAt),
-            totals: data.month,
-          ),
-        ),
-        AnimatedItem(
-            'all', SummaryCard(title: 'All time', totals: data.allTime)),
         AnimatedItem(
           'recent-title',
           Padding(
@@ -160,6 +139,121 @@ class _DashboardScreenState extends State<DashboardScreen> {
           }
           return FadeSwitcher(child: child);
         },
+      ),
+    );
+  }
+}
+
+/// Today's delivery amount and delivery fees, shown as two separate pills.
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({required this.day, required this.totals});
+
+  final DateTime day;
+  final DeliveryTotals totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final count = totals.count;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('Today',
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w600)),
+              ),
+              Text('$count ${count == 1 ? 'delivery' : 'deliveries'}',
+                  style: theme.textTheme.labelLarge
+                      ?.copyWith(color: scheme.onSurfaceVariant)),
+            ],
+          ),
+          Text(DateFormatter.longDay(day),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _Pill(
+                  label: 'Delivery amount',
+                  icon: Icons.payments_outlined,
+                  centavos: totals.amount,
+                  background: scheme.primaryContainer,
+                  foreground: scheme.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Pill(
+                  label: 'Delivery fees',
+                  icon: Icons.receipt_long_outlined,
+                  centavos: totals.fee,
+                  background: scheme.tertiaryContainer,
+                  foreground: scheme.onTertiaryContainer,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.icon,
+    required this.centavos,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final IconData icon;
+  final int centavos;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: foreground),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelLarge?.copyWith(color: foreground)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: AnimatedCurrency(centavos,
+                style: text.headlineSmall
+                    ?.copyWith(color: foreground, fontWeight: FontWeight.bold)),
+          ),
+        ],
       ),
     );
   }
