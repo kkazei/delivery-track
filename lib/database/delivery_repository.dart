@@ -89,9 +89,10 @@ class DeliveryRepository {
   Future<List<Delivery>> getAll({bool newestFirst = true}) =>
       getInRange(null, null, newestFirst: newestFirst);
 
-  Future<List<Delivery>> getByDay(DateTime day) => getInRange(
+  Future<List<Delivery>> getByDay(DateTime day, {int? limit}) => getInRange(
       DateTime(day.year, day.month, day.day),
-      DateTime(day.year, day.month, day.day + 1));
+      DateTime(day.year, day.month, day.day + 1),
+      limit: limit);
 
   Future<List<Delivery>> getByMonth(int year, int month) =>
       getInRange(DateTime(year, month), DateTime(year, month + 1));

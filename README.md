@@ -9,7 +9,7 @@ is no account, server, or cloud, and you don't need internet.
 
 | Area | What it does |
 | --- | --- |
-| Dashboard | Totals for today, this month and all time (amount, fees, total collected), plus recent deliveries |
+| Dashboard | Totals for today (amount and fees), plus today's deliveries |
 | Add / edit | Location (suggests places you've used before), amount, fee, notes, and a live total. The date is captured once when you save, and editing never changes it |
 | History | Every delivery grouped by day with day totals. You can filter by month and search by location or notes. Tap a delivery to edit it; long-press to delete it |
 | Reports | Today, this month, any month, a date range, or all time, with a daily breakdown. Exports to **Excel, PDF and CSV**, each ending in summary totals |

@@ -20,12 +20,12 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardData {
   const _DashboardData({
     required this.today,
-    required this.recent,
+    required this.todayDeliveries,
     required this.loadedAt,
   });
 
   final DeliveryTotals today;
-  final List<Delivery> recent;
+  final List<Delivery> todayDeliveries;
   final DateTime loadedAt;
 }
 
@@ -60,7 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final now = DateTime.now();
     return _DashboardData(
       today: await _repository.totalsForDay(now),
-      recent: await _repository.recent(limit: 10),
+      todayDeliveries: await _repository.getByDay(now, limit: 10),
       loadedAt: now,
     );
   }
@@ -71,26 +71,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _TodayCard(day: data.loadedAt, totals: data.today),
         ),
         AnimatedItem(
-          'recent-title',
+          'today-deliveries-title',
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 4),
-            child: Text('Recent deliveries',
+            child: Text("Today's deliveries",
                 style: Theme.of(context).textTheme.titleMedium),
           ),
         ),
-        if (data.recent.isEmpty)
+        if (data.todayDeliveries.isEmpty)
           const AnimatedItem(
             'empty',
             Padding(
               padding: EdgeInsets.symmetric(vertical: 32),
               child: Text(
-                'No deliveries yet.\nTap "Add delivery" to record your first one.',
+                'No deliveries today.\nTap "Add delivery" to record one.',
                 textAlign: TextAlign.center,
               ),
             ),
           )
         else
-          for (final d in data.recent)
+          for (final d in data.todayDeliveries)
             AnimatedItem(
               'delivery-${d.id}',
               DeliveryCard(
